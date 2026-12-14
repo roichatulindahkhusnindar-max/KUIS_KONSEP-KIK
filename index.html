@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kuis Konsep Inovasi – Kelas XI TKJ</title>
+<style>
+:root{
+  --bg:#EAF6FF; --ink:#16324F; --card:#FFFFFF; --blue:#1F8FE5; --blue-d:#1470B8;
+  --sun:#FFC83D; --mint:#2BB673; --mint-bg:#E3F8EC; --coral:#F25C54; --coral-bg:#FFE9E7;
+  --line:#CFE3F3; --muted:#4F6D8A;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--bg); color:var(--ink); min-height:100vh;
+  font-family:"Trebuchet MS","Segoe UI",system-ui,-apple-system,sans-serif;
+  font-size:17px; line-height:1.5; display:flex; justify-content:center; padding:16px;
+}
+.app{width:100%; max-width:560px}
+header{display:flex; align-items:center; gap:12px; margin-bottom:14px}
+.logo{width:44px;height:44px;border-radius:14px;background:var(--sun);display:grid;place-items:center;font-size:24px;flex:none}
+header h1{font-size:1.1rem; margin:0; line-height:1.25}
+header p{margin:0; font-size:.85rem; color:var(--muted)}
+.bar{height:12px; background:#fff; border:2px solid var(--line); border-radius:99px; overflow:hidden}
+.bar i{display:block; height:100%; width:0; background:linear-gradient(90deg,var(--blue),var(--sun)); border-radius:99px; transition:width .4s}
+.meta{display:flex; justify-content:space-between; font-size:.9rem; color:var(--muted); margin:8px 2px 12px; font-weight:700}
+.card{background:var(--card); border-radius:22px; padding:20px; box-shadow:0 6px 0 var(--line)}
+.q{font-size:1.2rem; font-weight:700; margin:0 0 16px; line-height:1.4}
+.opts{display:grid; gap:10px}
+.opt{
+  display:flex; gap:12px; align-items:flex-start; text-align:left; width:100%;
+  font:inherit; color:inherit; background:#F6FBFF; border:2px solid var(--line);
+  border-radius:16px; padding:12px 14px; cursor:pointer; min-height:56px;
+}
+.opt:active{transform:scale(.99)}
+.opt .k{flex:none; width:30px; height:30px; border-radius:50%; background:var(--blue); color:#fff; display:grid; place-items:center; font-weight:700; font-size:.95rem}
+.opt:focus-visible,.btn:focus-visible{outline:3px solid var(--sun); outline-offset:2px}
+.opt.benar{background:var(--mint-bg); border-color:var(--mint)}
+.opt.benar .k{background:var(--mint)}
+.opt.salah{background:var(--coral-bg); border-color:var(--coral)}
+.opt.salah .k{background:var(--coral)}
+.opt[disabled]{cursor:default}
+.opt.redup{opacity:.55}
+.fb{margin-top:16px; border-radius:16px; padding:14px 16px}
+.fb.benar{background:var(--mint-bg); border-left:6px solid var(--mint)}
+.fb.salah{background:var(--coral-bg); border-left:6px solid var(--coral)}
+.fb b{display:block; font-size:1.05rem; margin-bottom:4px}
+.fb p{margin:0}
+.btn{
+  display:block; width:100%; margin-top:16px; font:inherit; font-weight:700; font-size:1.05rem;
+  color:#fff; background:var(--blue); border:0; border-radius:16px; padding:14px; cursor:pointer;
+  box-shadow:0 4px 0 var(--blue-d);
+}
+.btn:active{transform:translateY(2px); box-shadow:0 2px 0 var(--blue-d)}
+.hide{display:none}
+.hasil{text-align:center}
+.skor{width:150px;height:150px;border-radius:50%;margin:6px auto 12px;background:var(--sun);display:grid;place-items:center;box-shadow:0 6px 0 #E0A700}
+.skor strong{font-size:2.8rem; line-height:1}
+.skor span{font-size:.95rem; display:block}
+.hasil h2{margin:0 0 6px; font-size:1.4rem}
+.hasil p{margin:0 0 4px; color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="app">
+  <header>
+    <div class="logo" aria-hidden="true">💡</div>
+    <div>
+      <h1>Kuis Konsep Inovasi</h1>
+      <p>Kelas XI TKJ</p>
+    </div>
+  </header>
+
+  <section id="kuis">
+    <div class="bar" role="progressbar" aria-label="Kemajuan kuis" aria-valuemin="0" aria-valuemax="10" id="pb"><i id="fill"></i></div>
+    <div class="meta"><span id="no">Soal 1 dari 10</span><span id="sk">Skor: 0</span></div>
+    <div class="card">
+      <h2 class="q" id="tanya"></h2>
+      <div class="opts" id="opsi"></div>
+      <div id="fb" class="fb hide" role="status" aria-live="polite"></div>
+      <button class="btn hide" id="lanjut" type="button">Lanjut</button>
+    </div>
+  </section>
+
+  <section id="akhir" class="card hasil hide">
+    <div class="skor"><div><strong id="nilai">0</strong><span>dari 10 soal</span></div></div>
+    <h2 id="judul"></h2>
+    <p id="pesan"></p>
+    <button class="btn" id="ulang" type="button">Ulangi</button>
+  </section>
+</main>
+
+<script>
+var SOAL = [
+ {q:"Apa yang dimaksud dengan inovasi?",
+  o:["Meniru produk orang lain tanpa perubahan","Penerapan ide atau cara baru yang memberi nilai tambah","Menyimpan ide agar tidak diketahui orang lain","Menjual barang lama dengan harga lebih murah"],
+  a:1,e:"Inovasi adalah ide, cara, atau produk baru yang benar-benar diterapkan dan memberi manfaat atau nilai tambah."},
+ {q:"Apa perbedaan utama antara invensi dan inovasi?",
+  o:["Invensi adalah penemuan hal baru, inovasi adalah penerapannya hingga bermanfaat","Invensi dan inovasi sama persis","Invensi hanya untuk barang, inovasi hanya untuk jasa","Invensi selalu lebih mahal daripada inovasi"],
+  a:0,e:"Invensi berarti menemukan sesuatu yang baru. Inovasi berarti membawa penemuan itu ke penggunaan nyata sehingga bermanfaat."},
+ {q:"Sebuah perusahaan menambahkan fitur pemantauan kecepatan internet pada aplikasi jaringannya. Ini termasuk jenis inovasi apa?",
+  o:["Inovasi proses","Inovasi pemasaran","Inovasi produk","Inovasi organisasi"],
+  a:2,e:"Menambah fitur baru pada barang atau aplikasi yang dijual adalah inovasi produk."},
+ {q:"Teknisi memakai skrip otomatis untuk mengatur banyak router sekaligus sehingga kerja lebih cepat. Ini contoh inovasi...",
+  o:["Produk","Proses","Pemasaran","Merek"],
+  a:1,e:"Yang berubah adalah cara kerjanya, bukan barangnya. Perubahan cara kerja agar lebih efisien disebut inovasi proses."},
+ {q:"Perbaikan kecil yang dilakukan sedikit demi sedikit pada produk yang sudah ada disebut inovasi...",
+  o:["Radikal","Disruptif","Inkremental","Kompetitif"],
+  a:2,e:"Inovasi inkremental adalah perbaikan kecil dan bertahap, misalnya kecepatan router yang naik dari versi ke versi."},
+ {q:"Layanan streaming film membuat toko sewa kaset dan DVD ditinggalkan. Perubahan besar seperti ini disebut inovasi...",
+  o:["Inkremental","Tambahan","Lokal","Radikal atau disruptif"],
+  a:3,e:"Inovasi radikal atau disruptif membawa perubahan besar yang dapat menggantikan cara lama di pasar."},
+ {q:"Manakah yang termasuk faktor pendorong munculnya inovasi?",
+  o:["Perkembangan teknologi dan kebutuhan pelanggan","Rasa puas dengan keadaan sekarang","Takut mencoba hal baru","Menolak perubahan"],
+  a:0,e:"Teknologi yang terus berkembang, kebutuhan pelanggan, dan persaingan usaha mendorong orang untuk berinovasi."},
+ {q:"Sikap yang paling mendukung seseorang menjadi inovator adalah...",
+  o:["Menunggu perintah orang lain","Menghindari risiko sama sekali","Berani mencoba dan belajar dari kegagalan","Selalu memakai cara lama yang aman"],
+  a:2,e:"Inovator berani mencoba hal baru dan menjadikan kegagalan sebagai bahan belajar untuk memperbaiki ide."},
+ {q:"Apa langkah awal yang tepat dalam proses melahirkan inovasi?",
+  o:["Langsung memproduksi dalam jumlah besar","Menentukan harga jual","Mengiklankan produk","Mengenali masalah atau kebutuhan yang ingin dipecahkan"],
+  a:3,e:"Inovasi yang baik berawal dari masalah atau kebutuhan nyata. Setelah itu baru ide dibuat, diuji, dan diterapkan."},
+ {q:"Apa manfaat utama inovasi bagi sebuah usaha?",
+  o:["Meningkatkan daya saing dan efisiensi","Membuat usaha tidak perlu mengikuti pasar","Menghilangkan semua pesaing","Menghentikan kebutuhan belajar"],
+  a:0,e:"Dengan inovasi, usaha dapat bekerja lebih efisien, menarik pelanggan, dan tetap unggul dari pesaing."}
+];
+
+var i = 0, skor = 0, terjawab = false;
+var $ = function(id){ return document.getElementById(id); };
+var huruf = ["A","B","C","D"];
+
+function tampil(){
+  terjawab = false;
+  var s = SOAL[i];
+  $("no").textContent = "Soal " + (i+1) + " dari " + SOAL.length;
+  $("sk").textContent = "Skor: " + skor;
+  $("fill").style.width = (i/SOAL.length*100) + "%";
+  $("pb").setAttribute("aria-valuenow", i);
+  $("tanya").textContent = s.q;
+  var box = $("opsi"); box.innerHTML = "";
+  s.o.forEach(function(t, n){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "opt";
+    b.innerHTML = '<span class="k">' + huruf[n] + '</span><span></span>';
+    b.lastChild.textContent = t;
+    b.addEventListener("click", function(){ jawab(n); });
+    box.appendChild(b);
+  });
+  $("fb").className = "fb hide";
+  $("lanjut").className = "btn hide";
+  $("lanjut").textContent = (i === SOAL.length-1) ? "Lihat skor" : "Lanjut";
+  window.scrollTo(0,0);
+}
+
+function jawab(n){
+  if (terjawab) return;
+  terjawab = true;
+  var s = SOAL[i], betul = (n === s.a);
+  if (betul) skor++;
+  var btns = $("opsi").children;
+  for (var k=0; k<btns.length; k++){
+    btns[k].disabled = true;
+    if (k === s.a) btns[k].classList.add("benar");
+    else if (k === n) btns[k].classList.add("salah");
+    else btns[k].classList.add("redup");
+  }
+  var fb = $("fb");
+  fb.className = "fb " + (betul ? "benar" : "salah");
+  fb.innerHTML = "<b></b><p></p>";
+  fb.firstChild.textContent = betul ? "✅ Benar!" : "❌ Belum tepat. Jawaban benar: " + huruf[s.a];
+  fb.lastChild.textContent = s.e;
+  $("sk").textContent = "Skor: " + skor;
+  $("lanjut").className = "btn";
+  $("lanjut").focus({preventScroll:true});
+  $("lanjut").scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+
+function selesai(){
+  $("kuis").classList.add("hide");
+  $("akhir").classList.remove("hide");
+  $("nilai").textContent = skor;
+  var j, p;
+  if (skor >= 9){ j = "Luar biasa! 🎉"; p = "Pemahamanmu tentang inovasi sudah sangat baik."; }
+  else if (skor >= 7){ j = "Bagus sekali! 👏"; p = "Sedikit lagi sempurna. Coba ulangi untuk memantapkan."; }
+  else if (skor >= 5){ j = "Cukup baik 🙂"; p = "Baca lagi materinya, lalu coba kuis ini sekali lagi."; }
+  else { j = "Ayo semangat! 💪"; p = "Pelajari lagi konsep inovasi, lalu coba lagi. Kamu pasti bisa."; }
+  $("judul").textContent = j;
+  $("pesan").textContent = p;
+  window.scrollTo(0,0);
+}
+
+$("lanjut").addEventListener("click", function(){
+  i++;
+  if (i >= SOAL.length) selesai(); else tampil();
+});
+$("ulang").addEventListener("click", function(){
+  i = 0; skor = 0;
+  $("akhir").classList.add("hide");
+  $("kuis").classList.remove("hide");
+  tampil();
+});
+tampil();
+</script>
+</body>
+</html>
